@@ -17,3 +17,6 @@ _errcheck/
 _fixcheck/
 /TestResults
 /tests/Forge.Net.Core.Tests/TestResults
+
+## Build / publish output
+/artifacts/
