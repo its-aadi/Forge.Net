@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Forge.Net.App/Forge.Net.App.csproj" />
+    <Project Path="src/Forge.Net.Cli/Forge.Net.Cli.csproj" />
+    <Project Path="src/Forge.Net.Core/Forge.Net.Core.csproj" />
+    <Project Path="src/Forge.Net.Templates/Forge.Net.Templates.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Forge.Net.Core.Tests/Forge.Net.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Forge.Net.Core\Forge.Net.Core.csproj" />
+    <ProjectReference Include="..\Forge.Net.Templates\Forge.Net.Templates.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="2.0.10" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Forge.Net.Cli</AssemblyName>
+    <RootNamespace>Forge.Net.Cli</RootNamespace>
+    <Product>Forge.NET</Product>
+    <AssemblyTitle>Forge.NET CLI</AssemblyTitle>
+  </PropertyGroup>
+
+</Project>

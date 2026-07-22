@@ -1,0 +1,19 @@
+## .NET
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+*.log
+
+## Smoke / local
+_smoke/
+_smoke_v2/
+_tools/
+_smoke_gen.cs
+
+_errcheck/
+
+_fixcheck/
+/TestResults
+/tests/Forge.Net.Core.Tests/TestResults
