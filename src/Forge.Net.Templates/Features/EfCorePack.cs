@@ -41,6 +41,7 @@ public sealed class EfCorePack : IFeaturePack
                 {
                 }
 
+                // FORGE:INJECT
                 public DbSet<SampleEntity> Samples => Set<SampleEntity>();
             }
 

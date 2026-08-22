@@ -1,0 +1,77 @@
+<UserControl x:Class="Forge.Net.App.TaskHubPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="28" LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,20">
+            <Button Content="← Back to home" Style="{StaticResource SecondaryButton}" Click="BackToHome_Click"/>
+            <Button Content="Change project" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" Click="ChangeProject_Click"/>
+        </StackPanel>
+
+        <Border DockPanel.Dock="Top" Style="{StaticResource MutedCard}" Margin="0,0,0,20">
+            <StackPanel>
+                <TextBlock x:Name="ProjectNameText" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
+                <TextBlock x:Name="ProjectMetaText" Style="{StaticResource HintText}" TextWrapping="Wrap"/>
+                <TextBlock x:Name="ProjectPathText" Style="{StaticResource HintText}" Margin="0,6,0,10" TextTrimming="CharacterEllipsis"/>
+                <WrapPanel x:Name="FeatureChipsPanel"/>
+            </StackPanel>
+        </Border>
+
+        <TextBlock DockPanel.Dock="Top" Text="Repetitive tasks" Style="{StaticResource SectionTitle}" Margin="0,0,0,14"/>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="TaskCardsList">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,0,12,12">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                            <Setter Property="Background" Value="#FAFCFF"/>
+                                        </Trigger>
+                                        <DataTrigger Binding="{Binding IsAvailable}" Value="False">
+                                            <Setter Property="Opacity" Value="0.78"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Descriptor.Name}" FontWeight="SemiBold" FontSize="15"/>
+                                <TextBlock Text="{Binding Descriptor.Description}" Style="{StaticResource HintText}"
+                                           TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                <TextBlock Text="{Binding UnavailableReason}" Foreground="#B45309"
+                                           TextWrapping="Wrap" Margin="0,10,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsAvailable}" Value="False">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Button Content="Run" Style="{StaticResource PrimaryButton}"
+                                        HorizontalAlignment="Left" Margin="0,14,0,0"
+                                        Tag="{Binding Descriptor.Id}"
+                                        Click="RunTask_Click"
+                                        IsEnabled="{Binding IsAvailable}">
+                                    <Button.ToolTip>
+                                        <ToolTip Content="{Binding UnavailableReason}"/>
+                                    </Button.ToolTip>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

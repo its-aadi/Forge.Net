@@ -1,0 +1,12 @@
+<Window x:Class="Forge.Net.App.ShellWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Forge.NET"
+        Height="740" Width="960"
+        MinHeight="640" MinWidth="820"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}">
+    <Grid ClipToBounds="True">
+        <ContentControl x:Name="PageHost"/>
+    </Grid>
+</Window>

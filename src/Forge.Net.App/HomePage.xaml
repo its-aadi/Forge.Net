@@ -1,0 +1,64 @@
+<UserControl x:Class="Forge.Net.App.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="28" LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,28">
+            <TextBlock Text="Forge.NET" Style="{StaticResource TitleText}"/>
+            <TextBlock Text="Scaffold new projects or generate repetitive Clean Architecture code."
+                       Style="{StaticResource SubtitleText}" Margin="0,8,0,0"/>
+        </StackPanel>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <UniformGrid Grid.Row="0" Columns="2" Margin="0,0,0,24">
+                <Border Style="{StaticResource InteractiveCard}" Margin="0,0,12,0"
+                        MouseLeftButtonUp="CreateProject_Click">
+                    <StackPanel>
+                        <TextBlock Text="Create new project" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+                        <TextBlock Text="Run the setup wizard to scaffold a Clean Architecture Web API or MVC solution."
+                                   Style="{StaticResource HintText}" TextWrapping="Wrap"/>
+                        <Button Content="Get started" Style="{StaticResource PrimaryButton}"
+                                HorizontalAlignment="Left" Margin="0,18,0,0"
+                                Click="CreateProject_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource InteractiveCard}" Margin="12,0,0,0"
+                        MouseLeftButtonUp="OpenProject_Click">
+                    <StackPanel>
+                        <TextBlock Text="Open existing solution" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+                        <TextBlock Text="Open a Forge-scaffolded solution and run repetitive code generation tasks."
+                                   Style="{StaticResource HintText}" TextWrapping="Wrap"/>
+                        <Button Content="Browse..." Style="{StaticResource SecondaryButton}"
+                                HorizontalAlignment="Left" Margin="0,18,0,0"
+                                Click="OpenProject_Click"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Grid.Row="1" Style="{StaticResource MutedCard}">
+                <DockPanel LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Top" Text="Recent projects" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="EmptyRecentText" DockPanel.Dock="Top"
+                               Text="No recent projects yet. Open a solution or create a new project."
+                               Style="{StaticResource HintText}" Margin="0,0,0,8"/>
+                    <ListBox x:Name="RecentList" ItemContainerStyle="{StaticResource RecentListItem}"
+                             SelectionChanged="RecentList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Path}" Style="{StaticResource HintText}" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

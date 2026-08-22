@@ -18,6 +18,13 @@
     <RootNamespace>Forge.Net.Cli</RootNamespace>
     <Product>Forge.NET</Product>
     <AssemblyTitle>Forge.NET CLI</AssemblyTitle>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>forge</ToolCommandName>
+    <PackageId>Forge.Net.Cli</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Forge.NET</Authors>
+    <Description>Forge.NET CLI for scaffolding and repetitive Clean Architecture tasks.</Description>
+    <PackageTags>dotnet;template;scaffold;clean-architecture</PackageTags>
   </PropertyGroup>
 
 </Project>

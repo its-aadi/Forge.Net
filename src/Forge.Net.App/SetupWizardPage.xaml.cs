@@ -17,7 +17,7 @@ using MessageBox = System.Windows.MessageBox;
 
 namespace Forge.Net.App;
 
-public partial class MainWindow : Window
+public partial class SetupWizardPage : System.Windows.Controls.UserControl
 {
     private int _step = 1;
     private readonly ObservableCollection<FeatureItem> _features = new();
@@ -32,7 +32,7 @@ public partial class MainWindow : Window
     private static readonly SolidColorBrush WhiteBrush = System.Windows.Media.Brushes.White;
     private static readonly SolidColorBrush DoneBrush = Brush("#0F172A");
 
-    public MainWindow()
+    public SetupWizardPage()
     {
         InitializeComponent();
         FrameworkCombo.ItemsSource = TargetFrameworks.All;
@@ -62,6 +62,9 @@ public partial class MainWindow : Window
     private TargetFrameworkInfo SelectedFramework =>
         FrameworkCombo.SelectedItem as TargetFrameworkInfo
         ?? TargetFrameworks.Get(TargetFrameworkId.Net8);
+
+    private void BackToHome_Click(object sender, RoutedEventArgs e) =>
+        AppNavigator.NavigateToHome();
 
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)
     {
@@ -155,15 +158,29 @@ public partial class MainWindow : Window
 
             AppendLog("Done.");
 
-            var message = buildOk
-                ? $"Project created at:\n{result.SolutionRoot}\n\nOpen folder?"
-                : $"Project created at:\n{result.SolutionRoot}\n\nRestore/build reported errors (see log). Open folder anyway?";
-
-            var open = MessageBox.Show(
-                message,
+            var slnPath = Path.Combine(result.SolutionRoot!, $"{options.ProjectName}.sln");
+            var hub = MessageBox.Show(
+                $"Project created at:\n{result.SolutionRoot}\n\nOpen in Task Hub to run repetitive tasks?",
                 buildOk ? "Success" : "Created with errors",
                 MessageBoxButton.YesNo,
                 buildOk ? MessageBoxImage.Information : MessageBoxImage.Warning);
+
+            if (hub == MessageBoxResult.Yes)
+            {
+                var analysis = Forge.Net.Core.Analysis.SolutionAnalyzer.Analyze(slnPath);
+                if (analysis.Success && analysis.Context is not null)
+                {
+                    Forge.Net.App.Services.RecentProjectsStore.Add(slnPath);
+                    AppNavigator.NavigateToTaskHub(analysis.Context);
+                    return;
+                }
+            }
+
+            var open = MessageBox.Show(
+                $"Open project folder?",
+                "Open folder",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
 
             if (open == MessageBoxResult.Yes)
             {
@@ -188,20 +205,18 @@ public partial class MainWindow : Window
     private void PresetCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_applyingPreset) return;
-        if (PresetCombo.SelectedItem is not ScaffoldPreset preset) return;
+        if (PresetCombo.SelectedItem is not PresetOption preset) return;
 
         PresetDescription.Text = preset.Description;
         ApplyPreset(preset);
     }
 
-    private void ApplyPreset(ScaffoldPreset preset)
+    private void ApplyPreset(PresetOption preset)
     {
         _applyingPreset = true;
         try
         {
-            var ids = PresetCatalog.ResolveFeatureIds(preset, SelectedProjectType, SelectedFramework.Id)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
+            var ids = preset.FeatureIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var feature in _features)
                 feature.IsSelected = ids.Contains(feature.Id);
         }
@@ -209,6 +224,21 @@ public partial class MainWindow : Window
         {
             _applyingPreset = false;
         }
+    }
+
+    private void SaveCustomPreset_Click(object sender, RoutedEventArgs e)
+    {
+        var name = $"Custom {DateTime.Now:yyyy-MM-dd HH:mm}";
+        var ids = _features.Where(f => f.IsSelected).Select(f => f.Id).ToList();
+        PresetCatalogExtensions.SaveCustomPreset(
+            name,
+            "Custom feature selection saved from the wizard.",
+            SelectedProjectType,
+            SelectedFramework.Id,
+            ids);
+
+        RefreshPresets();
+        MessageBox.Show($"Saved preset \"{name}\".", "Saved", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void OnProjectTypeChanged()
@@ -238,11 +268,11 @@ public partial class MainWindow : Window
     {
         var previous = _step;
         _step = step;
-        Step1Panel.Visibility = step == 1 ? Visibility.Visible : Visibility.Collapsed;
-        Step2Panel.Visibility = step == 2 ? Visibility.Visible : Visibility.Collapsed;
-        Step3Panel.Visibility = step == 3 ? Visibility.Visible : Visibility.Collapsed;
-        Step4Panel.Visibility = step == 4 ? Visibility.Visible : Visibility.Collapsed;
-        Step5Panel.Visibility = step == 5 ? Visibility.Visible : Visibility.Collapsed;
+
+        if (previous == step)
+            GetStepPanel(step).Visibility = Visibility.Visible;
+        else
+            UiTransitions.TransitionPanels(GetStepPanel(previous), GetStepPanel(step), step > previous);
 
         BackButton.IsEnabled = step > 1;
         NextButton.Visibility = step < 5 ? Visibility.Visible : Visibility.Collapsed;
@@ -259,6 +289,16 @@ public partial class MainWindow : Window
         if (step == 5)
             UpdateSummary();
     }
+
+    private FrameworkElement GetStepPanel(int step) => step switch
+    {
+        1 => Step1Panel,
+        2 => Step2Panel,
+        3 => Step3Panel,
+        4 => Step4Panel,
+        5 => Step5Panel,
+        _ => Step1Panel
+    };
 
     private void StepFlowRoot_SizeChanged(object sender, SizeChangedEventArgs e) => LayoutTrack();
 
@@ -411,23 +451,23 @@ public partial class MainWindow : Window
 
     private void RefreshPresets()
     {
-        var presets = PresetCatalog.For(SelectedProjectType);
-        var current = PresetCombo.SelectedItem as ScaffoldPreset;
+        var presets = PresetCatalogExtensions.GetPresetOptions(SelectedProjectType, SelectedFramework.Id);
+        var current = PresetCombo.SelectedItem as PresetOption;
         PresetCombo.ItemsSource = presets;
 
         _applyingPreset = true;
         try
         {
-            PresetCombo.SelectedItem = current is not null && presets.Any(p => p.Id == current.Id)
-                ? presets.First(p => p.Id == current.Id)
-                : presets.FirstOrDefault(p => p.Id == PresetId.Minimal) ?? presets.FirstOrDefault();
+            PresetCombo.SelectedItem = current is not null
+                ? presets.FirstOrDefault(p => p.Name.Equals(current.Name, StringComparison.OrdinalIgnoreCase))
+                : presets.FirstOrDefault();
         }
         finally
         {
             _applyingPreset = false;
         }
 
-        if (PresetCombo.SelectedItem is ScaffoldPreset selected)
+        if (PresetCombo.SelectedItem is PresetOption selected)
             PresetDescription.Text = selected.Description;
     }
 
@@ -453,7 +493,7 @@ public partial class MainWindow : Window
         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(FeatureItem.Category)));
         FeaturesList.ItemsSource = view;
 
-        if (PresetCombo.SelectedItem is ScaffoldPreset preset)
+        if (PresetCombo.SelectedItem is PresetOption preset)
             ApplyPreset(preset);
     }
 
@@ -463,7 +503,7 @@ public partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(selected))
             selected = "(none)";
 
-        var presetName = (PresetCombo.SelectedItem as ScaffoldPreset)?.Name ?? "Custom";
+        var presetName = (PresetCombo.SelectedItem as PresetOption)?.Name ?? "Custom";
 
         SummaryText.Text =
             $"Project: {ProjectNameBox.Text.Trim()}\n" +
